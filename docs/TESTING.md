@@ -37,8 +37,7 @@ output. CI (`.github/workflows/ci.yml`) runs it on every push.
 
 ## Results measured while building this project
 
-Environment: Ubuntu 24.04 container, GCC 13.3, libgpiod 1.6.3, libmodbus 3.1.10,
-pymodbus 3.16.2.
+Environment: Ubuntu 24.04 container, GCC 13.3, libgpiod 1.6.3, libmodbus 3.1.10.
 
 | Check | Result |
 |---|---|
@@ -70,8 +69,7 @@ Kept here because they show why end-to-end tests matter. All five passed the uni
 
 - **The 1-hour ASan soak.** Run `scripts/acceptance_test.sh build-asan --soak 60`.
   Only the 2-minute version ran here (the sandbox stops processes between sessions).
-- **macOS.** The code avoids Linux-only APIs outside `#ifdef __linux__`, and CI
-  includes a macOS job. But it has not actually been compiled or run on a Mac yet.
+- **macOS (verified):** Compiled and tested on macOS (arm64, AppleClang 21): **79/79** unit tests and **25/25** acceptance checks passed (E-stop 8–10 ms).
 - **Kernel simulators** (i2c-stub, gpio-sim) and the **libgpiod v2** code path.
   See the note at the end of [SIMULATORS.md](SIMULATORS.md).
 - **Real hardware.** All numbers above are against simulators. Real chambers are

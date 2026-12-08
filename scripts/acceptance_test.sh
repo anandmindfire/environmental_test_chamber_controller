@@ -4,9 +4,9 @@
 #
 #   scripts/acceptance_test.sh [BUILD_DIR] [--soak MINUTES]
 #
-# It starts everything itself (socat pty pair, chamber-sim, the Modbus PLC
-# simulator if pymodbus is installed, chamberctl), feeds commands to the
-# simulator and to chamberctl, and checks their output:
+# It starts everything itself (socat pty pair, chamber-sim, the C++ Modbus PLC
+# simulator plc-sim, chamberctl), feeds commands to the simulator and to
+# chamberctl, and checks their output:
 #
 #   1. connect + self-test 10/10
 #   2. operator cannot run set / profile / reset
@@ -14,7 +14,7 @@
 #   4. E-stop aborts and unlocks the door (reports the reaction time)
 #   5. over-temperature (I2C sensor) raises a fault; manual heat refused
 #   6. lost serial link aborts the test; reconnect works; outputs forced off
-#   7. Modbus PLC sees the state (if pymodbus is available)
+#   7. Modbus PLC sees the state
 #   8. history + export produce a CSV
 #   9. --soak N: repeats start/door/stop cycles for N minutes, then quits.
 #      With an AddressSanitizer build any leak or memory error fails the run.
@@ -28,7 +28,7 @@ SOAK_MIN=0
 if [[ "${2:-}" == "--soak" ]]; then SOAK_MIN="${3:-60}"; fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 [[ "$BUILD" = /* ]] || BUILD="$ROOT/$BUILD"
-for bin in chamberctl chamber-sim; do
+for bin in chamberctl chamber-sim plc-sim; do
   [[ -x "$BUILD/$bin" ]] || { echo "missing $BUILD/$bin — build first"; exit 2; }
 done
 
@@ -63,13 +63,8 @@ expect() {
 # --- start everything ------------------------------------------------------------
 socat pty,raw,echo=0,link="$WORK/ttyA" pty,raw,echo=0,link="$WORK/ttyB" >socat.log 2>&1 &
 PIDS+=($!); sleep 1
-MODBUS_ARGS=()
-if python3 -c "import pymodbus" 2>/dev/null; then
-  python3 "$ROOT/scripts/plc_sim.py" --port "$PORT" --every 1 >plc.log 2>&1 &
-  PIDS+=($!); MODBUS_ARGS=(--modbus "127.0.0.1:$PORT"); sleep 1.5
-else
-  echo "  (pymodbus not installed: Modbus checks skipped)"
-fi
+"$BUILD/plc-sim" --port "$PORT" --every 1 >plc.log 2>&1 &
+PIDS+=($!); MODBUS_ARGS=(--modbus "127.0.0.1:$PORT"); sleep 0.5
 tail -f sim.in | "$BUILD/chamber-sim" --port "$WORK/ttyA" --i2c "file:$I2C" --gpio "file:$GPIO" >sim.out 2>&1 &
 PIDS+=($!); sleep 0.8
 tail -f app.in | "$BUILD/chamberctl" --serial "$WORK/ttyB" ${MODBUS_ARGS[@]+"${MODBUS_ARGS[@]}"} --i2c "file:$I2C" \

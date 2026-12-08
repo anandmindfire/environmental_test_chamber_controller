@@ -22,7 +22,7 @@ flowchart LR
   I2C --> I2CF
   SIM <-->|door/E-stop in, lock/lights out| GPIOF[(GPIO: files or gpio-sim)]
   GPIO <--> GPIOF
-  MB -->|Modbus/TCP FC16| PLC[plc_sim.py]
+  MB -->|Modbus/TCP FC16| PLC[plc-sim]
 ```
 
 Commands flow **down**: console → controller → devices.
@@ -194,7 +194,7 @@ each device, the backend is chosen **by a string on the command line**:
 | `I2cDevice` | `--i2c file:/tmp/chamber-i2c.txt` | `--i2c /dev/i2c-N` (i2c-stub or real chips) |
 | `GpioDevice` | `--gpio file:/tmp/chamber-gpio` | `--gpio gpiochipN` (gpio-sim or real pins; libgpiod v1 or v2) |
 | `SerialDevice` | a socat pty | a USB-serial port; same code |
-| `ModbusLink` | `plc_sim.py` | a real PLC; same code |
+| `ModbusLink` | `plc-sim` | a real PLC; same code |
 
 The control logic never knows which backend it's using. Moving to real hardware
 changes only the flags, plus the byte order of real TMP102/HDC1080 chips; see

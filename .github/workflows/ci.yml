@@ -19,13 +19,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build socat nlohmann-json3-dev libspdlog-dev \
             libsqlite3-dev libgtest-dev libmodbus-dev libgpiod-dev pkg-config valgrind
-          pip3 install --break-system-packages pymodbus
 
       - name: Install dependencies (macOS)
         if: runner.os == 'macOS'
         run: |
           brew install cmake ninja socat sqlite nlohmann-json spdlog googletest libmodbus pkg-config
-          pip3 install --break-system-packages pymodbus || pip3 install pymodbus
 
       - name: Build + unit tests
         run: |

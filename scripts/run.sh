@@ -7,6 +7,7 @@
 #   ./scripts/run.sh serial   Terminal 1: virtual serial cable (socat)
 #   ./scripts/run.sh sim      Terminal 2: simulated chamber (interactive)
 #   ./scripts/run.sh ctl      Terminal 3: chamber controller CLI
+#   ./scripts/run.sh plc      Optional: Modbus/TCP facility PLC simulator
 #
 # Optional env:
 #   BUILD=/path/to/build      Override build directory (default: <repo>/build)
@@ -58,6 +59,12 @@ run_ctl() {
   exec "$BUILD/chamberctl" --serial "$TTY_CTL"
 }
 
+run_plc() {
+  require_bin plc-sim
+  cd "$ROOT" || exit 2
+  exec "$BUILD/plc-sim"
+}
+
 run_all() {
   require_bin chamber-sim
   require_bin chamberctl
@@ -105,6 +112,7 @@ case "${1:-all}" in
   serial)    run_serial ;;
   sim)       run_sim ;;
   ctl)       run_ctl ;;
+  plc)       run_plc ;;
   -h|--help) usage ;;
   *)
     echo "error: unknown mode '$1'" >&2

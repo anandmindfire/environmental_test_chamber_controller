@@ -11,6 +11,7 @@
 #                                unit tests can link the real code
 #   chamberctl       the controller console app
 #   chamber-sim      the hardware simulator
+#   plc-sim          the Modbus/TCP facility PLC simulator
 #   unit_tests       GoogleTest suite
 # =============================================================================
 cmake_minimum_required(VERSION 3.22)
@@ -48,6 +49,9 @@ target_include_directories(chamber_common PUBLIC common)
 # --- simulator -------------------------------------------------------------------
 add_executable(chamber-sim simulator/main.cpp simulator/thermal_model.cpp)
 target_link_libraries(chamber-sim PRIVATE chamber_common Threads::Threads)
+
+add_executable(plc-sim simulator/plc_sim.cpp)
+target_link_libraries(plc-sim PRIVATE PkgConfig::MODBUS)
 
 # --- application -----------------------------------------------------------------
 file(GLOB APP_SRC CONFIGURE_DEPENDS

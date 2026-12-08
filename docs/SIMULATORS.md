@@ -9,7 +9,7 @@ The project needs no hardware. There are two ways to simulate it:
 
 The **same C++ code** reads and converts the registers in both modes. Only the
 lowest layer changes (`common/I2cBus.h`, `app/devices/GpioDevice.cpp`).
-Serial (socat) and Modbus (`plc_sim.py`) work the same everywhere.
+Serial (socat) and Modbus (`plc-sim`) work the same everywhere.
 
 ## 1. chamber-sim: what it is and how to drive it
 
@@ -51,20 +51,17 @@ It prints two device paths. `chamber-sim --port` gets the first one, and
 socat pty,raw,echo=0,link=/tmp/ttyA pty,raw,echo=0,link=/tmp/ttyB
 ```
 
-## 3. Modbus: plc_sim.py
+## 3. Modbus: plc-sim
 
 ```bash
-python3 scripts/plc_sim.py              # port 5020
+./build/plc-sim                         # port 5020
 ./build/chamberctl --serial … --modbus 127.0.0.1:5020
 ```
 It prints a decoded line every 2 s:
 ```
 PLC  state=RUN  step=1  T= 26.4 C (sp 28.0)  RH= 48.7 % (sp 50.0)  alarm=1 active=0 door_open=0  heartbeat=7 alive
 ```
-The script works with pymodbus 3.x both before and after the 3.10 "slave → device"
-rename, and it reads values back over Modbus instead of using pymodbus internals.
-Tested here with pymodbus **3.16.2**. The pymodbus web simulator
-(`pymodbus.simulator`) also works, but needs its own JSON configuration.
+It is a standalone C++ Modbus/TCP server built with `libmodbus` (`simulator/plc_sim.cpp`).
 
 ## 4. Linux kernel simulators (day 4 of the plan)
 

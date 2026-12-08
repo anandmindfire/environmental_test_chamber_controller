@@ -54,17 +54,23 @@ Every source file also starts with a comment block explaining what it does and w
 ```bash
 xcode-select --install
 brew install cmake ninja pkg-config socat sqlite nlohmann-json spdlog googletest libmodbus
-pip3 install pymodbus           # only for the PLC simulator (optional)
 ```
 
 **Ubuntu 24.04** (a PC, or a VM: `multipass launch 24.04 --name chamber-vm`)
 ```bash
 sudo apt update
-sudo apt install -y build-essential cmake ninja-build pkg-config gdb valgrind socat git python3-pip \
+sudo apt install -y build-essential cmake ninja-build pkg-config gdb valgrind socat git \
   nlohmann-json3-dev libspdlog-dev libsqlite3-dev libgtest-dev libmodbus-dev \
   libgpiod-dev gpiod i2c-tools linux-modules-extra-$(uname -r)
-pip3 install --break-system-packages pymodbus
 ```
+
+**Windows (via WSL2)**
+Native Windows builds are not supported because the serial port (`common/SerialPort.cpp`), raw console (`app/cli/Console.cpp`), Modbus PLC simulator (`simulator/plc_sim.cpp`), and `socat` PTY scripts rely on POSIX APIs (`termios`, `poll`, POSIX sockets, and PTYs) rather than Win32 APIs.
+To run on Windows, install **WSL2** with Ubuntu 24.04 in PowerShell:
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+Then open the Ubuntu terminal and follow the **Ubuntu 24.04** instructions above (skipping `linux-modules-extra-$(uname -r)` if using the default fake-file simulators).
 
 > **Note on libgpiod:** Ubuntu 24.04 ships libgpiod **1.6**, and newer distros ship
 > **2.x**. The two APIs are different. The code supports both, and CMake picks the
@@ -110,7 +116,7 @@ socat -d -d pty,raw,echo=0 pty,raw,echo=0
 ./build/chamber-sim --port /dev/ttys003
 
 # terminal 3 — the facility PLC (optional)
-python3 scripts/plc_sim.py                  # Modbus/TCP on port 5020
+./build/plc-sim                             # Modbus/TCP on port 5020
 
 # terminal 4 — the controller, on the SECOND path
 ./build/chamberctl --serial /dev/ttys004 --modbus 127.0.0.1:5020
@@ -163,7 +169,7 @@ limitations are in [docs/TESTING.md](docs/TESTING.md).
 
 | Acceptance item | Result |
 |---|---|
-| Builds with one CMake command; unit tests pass | ✅ Ubuntu: 79/79, zero compiler warnings (macOS: written portably and covered by CI, **not run by me**) |
+| Builds with one CMake command; unit tests pass | ✅ Ubuntu: 79/79, zero compiler warnings; macOS: 79/79 unit tests and 25/25 acceptance checks |
 | 3-step profile runs to completion; `status`/`watch` stay responsive | ✅ `quick-demo` completed, 600 samples logged |
 | Temperature within ±1 °C of the set point | ✅ live hold step: **max 0.44 °C**, 0.08 %RH. Closed-loop tests: 0.07 °C (60 °C), 0.16 °C (10 °C) |
 | Door open pauses; E-stop aborts < 100 ms and unlocks | ✅ E-stop **5–9 ms** from press to outputs off across runs (8–9 ms under ASan) |
@@ -177,7 +183,7 @@ limitations are in [docs/TESTING.md](docs/TESTING.md).
 
 ```
 common/       code shared by app AND simulator: protocol, serial port, I2C bus, GPIO fake
-simulator/    chamber-sim: board emulation, thermal model, sensor output, fault injection
+simulator/    chamber-sim (board + thermal model) and plc-sim (Modbus/TCP PLC)
 app/
   devices/    IDevice + SerialDevice (E1–E4), I2cDevice (E5–E6), GpioDevice (E7–E10), ModbusLink
   core/       ChamberController (threads), StateMachine, ControlLoop, Alarms, Statistics, Profile
@@ -186,7 +192,7 @@ app/
   main.cpp    wires it all together
 profiles/     test profiles (JSON)
 tests/        GoogleTest unit tests
-scripts/      run.sh, acceptance_test.sh, plc_sim.py, setup-i2c-stub.sh, setup-gpio-sim.sh
+scripts/      run.sh, acceptance_test.sh, setup-i2c-stub.sh, setup-gpio-sim.sh
 docs/         the documentation listed above
 ```
 

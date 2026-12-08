@@ -127,5 +127,5 @@ every 5 s.
 | 8 | heartbeat | +1 per write, so the PLC can detect a frozen controller |
 | 9 | door open | 0/1 |
 
-`scripts/plc_sim.py` prints these registers decoded, and flags `STALE` if the
+`plc-sim` prints these registers decoded, and flags `STALE` if the
 heartbeat stops changing.

@@ -75,10 +75,12 @@ Questions to answer while reading:
 | `app/storage/Config.*` | command-line parsing |
 | `app/main.cpp` | wiring; why Ctrl-C still switches everything off |
 
-### Stop 6: The simulator (30 min)
-`simulator/main.cpp`: three threads (console, serial, physics) and one mutex. It's
-a good contrast to the app. Here a single lock is fine, because nothing is
-time-critical.
+### Stop 6: The simulators (30 min)
+- `simulator/main.cpp` (`chamber-sim`): three threads (console, serial, physics) and one mutex. It's
+  a good contrast to the app. Here a single lock is fine, because nothing is
+  time-critical.
+- `simulator/plc_sim.cpp` (`plc-sim`): standalone Modbus/TCP server built with `libmodbus`
+  that prints decoded holding registers `0..9`.
 
 ---
 
