@@ -1,0 +1,11 @@
+{
+  "name": "quick-demo",
+  "description": "10-minute demo: ramp to 45 C, hold at 70 %RH, cool to 30 C",
+  "limits":    { "max_c": 70, "min_c": 0 },
+  "tolerance": { "temp_c": 1.0, "rh": 3.0 },
+  "steps": [
+    { "type": "ramp", "target_c": 45, "target_rh": 70, "duration": "3m" },
+    { "type": "hold", "target_c": 45, "target_rh": 70, "duration": "3m" },
+    { "type": "cool", "target_c": 30, "target_rh": 0,  "duration": "4m" }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  // F5 to debug. Start socat + chamber-sim first (see README "Run it"),
+  // then put the SECOND socat path in "args".
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "chamberctl (macOS, lldb)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/chamberctl",
+      "args": ["--serial", "/dev/ttys004", "--modbus", "127.0.0.1:5020"],
+      "cwd": "${workspaceFolder}",
+      "terminal": "integrated"
+    },
+    {
+      "name": "chamberctl (Ubuntu, gdb)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/chamberctl",
+      "args": ["--serial", "/dev/pts/4", "--modbus", "127.0.0.1:5020"],
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "externalConsole": false
+    },
+    {
+      "name": "unit_tests (gdb)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/unit_tests",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb"
+    }
+  ]
+}

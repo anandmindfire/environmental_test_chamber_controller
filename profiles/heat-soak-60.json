@@ -1,0 +1,11 @@
+{
+  "name": "heat-soak-60",
+  "description": "Ramp to 60 C, soak 2 h at 85 %RH, cool to 25 C",
+  "limits":    { "max_c": 90, "min_c": -10 },
+  "tolerance": { "temp_c": 1.0, "rh": 3.0 },
+  "steps": [
+    { "type": "ramp", "target_c": 60, "target_rh": 85, "duration": "30m" },
+    { "type": "hold", "target_c": 60, "target_rh": 85, "duration": "2h"  },
+    { "type": "cool", "target_c": 25, "target_rh": 0,  "duration": "30m" }
+  ]
+}

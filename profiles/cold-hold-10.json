@@ -1,0 +1,9 @@
+{
+  "name": "cold-hold-10",
+  "description": "Below-ambient test: cool to 10 C and hold 20 min (compressor + heater trim)",
+  "limits":    { "max_c": 40, "min_c": -5 },
+  "steps": [
+    { "type": "cool", "target_c": 10, "duration": "10m" },
+    { "type": "hold", "target_c": 10, "duration": "20m" }
+  ]
+}
