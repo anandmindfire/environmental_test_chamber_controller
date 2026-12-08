@@ -1,0 +1,7 @@
+test 1   profile quick-demo   result completed
+started 2026-12-08 10:50:04   ended 2026-12-08 11:00:04
+samples      599  (2026-12-08 10:50:05 .. 11:00:03, 9m57s)
+temperature  min  21.94  max  45.06  avg  38.67  C
+humidity     min  40.03  max  70.09  avg  61.26  %RH
+hold steps   100.0 % in tolerance (+/-1.0 C, +/-3.0 %RH), 180 s logged
+out-of-tolerance periods: 0

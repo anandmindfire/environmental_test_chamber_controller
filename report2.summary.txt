@@ -1,0 +1,6 @@
+test 2   profile quick-demo   result aborted: E-stop
+started 2026-12-08 11:24:19   ended 2026-12-08 11:26:12
+samples      114  (2026-12-08 11:24:19 .. 11:26:12, 1m52s)
+temperature  min  21.94  max  29.88  avg  23.23  C
+humidity     min  39.95  max  64.39  avg  43.31  %RH
+hold steps   none logged

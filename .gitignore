@@ -4,6 +4,4 @@ build-*/
 *.db-shm
 *.db-wal
 *.log
-*.csv
-*.summary.txt
 .cache/
